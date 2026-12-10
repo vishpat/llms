@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 import torch
+import transformers
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -111,6 +112,7 @@ def train(args: argparse.Namespace) -> None:
         num_labels=2,
         dtype=DTYPE,
         local_files_only=True,
+        ignore_mismatched_sizes=True,
     )
     model.config.pad_token_id = tokenizer.pad_token_id
 
@@ -215,6 +217,10 @@ def train(args: argparse.Namespace) -> None:
 # ── prediction ─────────────────────────────────────────────────────────
 
 def predict(args: argparse.Namespace) -> None:
+    import logging
+    logging.getLogger("transformers").setLevel(logging.WARNING)
+    transformers.logging.set_verbosity_error()
+
     if not ADAPTER_DIR.exists():
         raise FileNotFoundError(f"Adapter not found at {ADAPTER_DIR}. Run `train` first.")
 
@@ -227,6 +233,7 @@ def predict(args: argparse.Namespace) -> None:
         num_labels=2,
         dtype=DTYPE,
         local_files_only=True,
+        ignore_mismatched_sizes=True,
     )
     base_model.config.pad_token_id = tokenizer.pad_token_id
 
